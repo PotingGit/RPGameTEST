@@ -1,0 +1,42 @@
+%% ============================================================
+%% 圖四：Multi-Agent 角色分工與邊界
+%% ============================================================
+
+graph LR
+    subgraph Agents["Agent 角色分工"]
+        direction TB
+        A0["🏛️ The Referee\n整合架構師\n（本對話）\n只讀 + 審查"]
+        A1["⚔️ The Architect\n領域專家\nsrc/RpgGame.Domain"]
+        A2["🔧 The Implementer\n技術實作員\nsrc/RpgGame.Infrastructure"]
+        A3["📋 Use-Case Engineer\n用例工程師\nsrc/RpgGame.Application"]
+        A4["🖥️ UI Engineer\n介面工程師\nsrc/RpgGame.ConsoleUI"]
+        A5["🧪 Test Engineer\n測試工程師\nsrc/RpgGame.Tests"]
+    end
+
+    subgraph Boundaries["各層邊界（CLAUDE.md 規範）"]
+        direction TB
+        B1["Domain\n禁 SQL / EF / Console\n純 C# POCO + Interface"]
+        B2["Infrastructure\n禁改 Domain 介面\nEF Core / SQLite / JSON"]
+        B3["Application\n禁 Console / 直接存 DB\n只調 Interface + Domain"]
+        B4["ConsoleUI\n禁直接存 DB\n只調 Application Service"]
+        B5["Tests\nDomain 純單元\nApplication 用 In-Memory DB"]
+    end
+
+    A0 -->|"設計 + 審查"| A1
+    A0 -->|"設計 + 審查"| A2
+    A0 -->|"設計 + 審查"| A3
+    A0 -->|"設計 + 審查"| A4
+    A0 -->|"設計 + 審查"| A5
+
+    A1 --- B1
+    A2 --- B2
+    A3 --- B3
+    A4 --- B4
+    A5 --- B5
+
+    style A0 fill:#3a1a1a,stroke:#f44336,color:#fff
+    style A1 fill:#1a3a1a,stroke:#4caf50,color:#fff
+    style A2 fill:#3a2a1a,stroke:#ff9800,color:#fff
+    style A3 fill:#1a2a3a,stroke:#2196f3,color:#fff
+    style A4 fill:#2a1a3a,stroke:#9c27b0,color:#fff
+    style A5 fill:#1a3a3a,stroke:#00bcd4,color:#fff

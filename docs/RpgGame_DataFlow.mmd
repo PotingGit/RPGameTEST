@@ -1,0 +1,61 @@
+%% ============================================================
+%% 圖三：資料流（購買物品 + 戰鬥一回合）
+%% ============================================================
+
+sequenceDiagram
+    participant UI as 🖥️ ConsoleUI
+    participant App as 📋 Application
+    participant Infra as 🔧 Infrastructure
+    participant DB as 🗄️ SQLite
+
+    Note over UI,DB: ── 購買物品流程 ──
+
+    UI->>App: ShopService.PurchaseAsync(playerId, itemId)
+    App->>Infra: IPlayerRepository.GetByIdAsync(playerId)
+    Infra->>DB: SELECT Players WHERE Id = ?
+    DB-->>Infra: Player row
+    Infra->>DB: SELECT InventorySlots WHERE PlayerId = ?
+    DB-->>Infra: Slot rows
+    Infra->>Infra: player.LoadInventory(slots)
+    Infra-->>App: Player（含背包）
+
+    App->>Infra: IItemRepository.GetByIdAsync(itemId)
+    Infra-->>App: Item
+
+    App->>App: player.SpendGold(item.Price)
+    Note right of App: Domain 驗證金幣是否足夠
+    App->>App: player.AddItem(item.Id)
+    Note right of App: Domain 加入背包（自動合併堆疊）
+
+    App->>Infra: IPlayerRepository.SaveAsync(player)
+    Infra->>DB: UPDATE Players + INSERT/UPDATE InventorySlots
+    DB-->>Infra: OK
+    App-->>UI: PurchaseResultDto
+
+    Note over UI,DB: ── 戰鬥一回合流程 ──
+
+    UI->>App: BattleOrchestrator.GetValidMoves()
+    App->>App: Battle.GetValidMoves(jobConfig)
+    App-->>UI: List of (x, y)
+
+    UI->>App: BattleOrchestrator.MovePlayer(x, y)
+    App->>App: Battle.MovePlayer(x, y, job)
+    Note right of App: 驗證合法性 + 更新 BattleMap
+
+    UI->>App: BattleOrchestrator.ExecuteEnemyTurns()
+    App->>App: EnemyAI.ExecuteTurn() × N 個敵人
+    App-->>UI: BattleStateDto
+
+    UI->>UI: BattleRenderer.Render(dto)
+    Note right of UI: 純渲染，無副作用
+
+    Note over UI,DB: ── 轉職流程 ──
+
+    UI->>App: JobService.ChangeJobAsync(playerId, jobName)
+    App->>Infra: IPlayerRepository.GetByIdAsync(playerId)
+    Infra-->>App: Player（CanChangeJob = true）
+    App->>App: player.ChangeJob(jobName, atkDelta, rangeDelta)
+    App->>Infra: IPlayerRepository.SaveAsync(player)
+    Infra-->>App: OK
+    App-->>UI: true（成功）
+    UI->>UI: 顯示轉職成功訊息

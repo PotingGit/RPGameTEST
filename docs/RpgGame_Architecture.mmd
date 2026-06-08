@@ -1,0 +1,52 @@
+%% ============================================================
+%% 圖一：Clean Architecture 依賴方向
+%% draw.io 匯入：Extras → Edit Diagram → 選 Mermaid
+%% ============================================================
+
+graph TB
+    subgraph ConsoleUI["🖥️ RpgGame.ConsoleUI（輸出層）"]
+        GameRunner["GameRunner\n主遊戲迴圈"]
+        MainMenuView["MainMenuView"]
+        ShopView["ShopView"]
+        InventoryView["InventoryView"]
+        BattleView["BattleView"]
+        BattleRenderer["BattleRenderer\n純渲染"]
+    end
+
+    subgraph Infrastructure["🔧 RpgGame.Infrastructure（技術實作層）"]
+        RpgDbContext["RpgDbContext\nEF Core + SQLite"]
+        PlayerRepository["PlayerRepository\n兩步驟載入"]
+        ItemRepository["ItemRepository"]
+        JsonLevelDataLoader["JsonLevelDataLoader\nlevels.json"]
+        DbSeeder["DbSeeder\nMigrate + Seed"]
+    end
+
+    subgraph Application["📋 RpgGame.Application（用例協調層）"]
+        PlayerService["PlayerService"]
+        ShopService["ShopService"]
+        InventoryService["InventoryService"]
+        BattleOrchestrator["BattleOrchestrator\n有狀態，每場新建"]
+        IPlayerRepository["《interface》\nIPlayerRepository"]
+        IItemRepository["《interface》\nIItemRepository"]
+        ILevelDataLoader["《interface》\nILevelDataLoader"]
+    end
+
+    subgraph Domain["⚔️ RpgGame.Domain（核心領域層）"]
+        Player["Player\nAggregate Root"]
+        Item["Item\nAggregate Root"]
+        Battle["Battle\nAggregate Root"]
+        UnitStats["UnitStats\nValue Object"]
+        JobRegistry["JobRegistry\nDomain Service"]
+        EnemyAI["EnemyAI\nDomain Service"]
+        GridMath["GridMath\nStatic Utility"]
+    end
+
+    ConsoleUI -->|"DI 注入"| Infrastructure
+    ConsoleUI -->|"DI 注入"| Application
+    Infrastructure -->|"實作 Interface"| Application
+    Application -->|"純領域操作"| Domain
+
+    style Domain fill:#1a3a1a,stroke:#4caf50,color:#fff
+    style Application fill:#1a2a3a,stroke:#2196f3,color:#fff
+    style Infrastructure fill:#3a2a1a,stroke:#ff9800,color:#fff
+    style ConsoleUI fill:#2a1a3a,stroke:#9c27b0,color:#fff

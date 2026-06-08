@@ -1,0 +1,164 @@
+%% ============================================================
+%% 圖二：Domain 聚合根完整模型
+%% ============================================================
+
+classDiagram
+    class AggregateRoot~T~ {
+        <<abstract>>
+        +T Id
+    }
+    class Entity~T~ {
+        <<abstract>>
+        +T Id
+    }
+
+    class Player {
+        +Guid Id
+        +string Name
+        +int Level
+        +int CurrentExp
+        +int Gold
+        +UnitStats Stats
+        +string JobName
+        +IReadOnlyList~InventorySlot~ Inventory
+        +AddGold(amount) void
+        +SpendGold(amount) void
+        +AddItem(itemId) void
+        +EquipItem(slotId, slot, atk, def, hp) void
+        +UnequipSlot(slot, atk, def, hp) void
+        +UseConsumable(slotId, hpRestore) void
+        +GainExp(amount) void
+        +RestoreHp() void
+        +CanChangeJob() bool
+        +LoadInventory(slots) internal
+    }
+
+    class InventorySlot {
+        +Guid Id
+        +Guid PlayerId
+        +Guid ItemId
+        +int Quantity
+        +bool IsEquipped
+        +string EquippedSlot
+    }
+
+    class Item {
+        +Guid Id
+        +string Name
+        +ItemType Type
+        +int Price
+        +int AtkBonus
+        +int DefBonus
+        +int HpBonus
+        +int HpRestore
+    }
+
+    class ItemType {
+        <<enumeration>>
+        Weapon
+        Armor
+        Consumable
+    }
+
+    class Battle {
+        +Combatant PlayerCombatant
+        +IReadOnlyList~Combatant~ Enemies
+        +BattleMap Map
+        +int EarnedGold
+        +int EarnedExp
+        +bool IsOver
+        +bool IsVictory
+        +GetValidMoves(job) List
+        +MovePlayer(x, y, job) void
+        +GetAttackTargets(job) List
+        +PlayerAttack(targetId) void
+        +ExecuteEnemyTurns(ai) void
+    }
+
+    class Combatant {
+        +Guid Id
+        +string Name
+        +int X
+        +int Y
+        +UnitStats Stats
+        +bool IsAlive
+    }
+
+    class UnitStats {
+        <<value object>>
+        +int MaxHp
+        +int CurrentHp
+        +int Atk
+        +int Def
+        +int MagicAtk
+        +int Range
+        +Clone() UnitStats
+        +TakeDamage(dmg) void
+    }
+
+    class BattleMap {
+        +int Width
+        +int Height
+        +GetCell(x, y) CellType
+        +SetCell(x, y, type) void
+        +InBounds(x, y) bool
+    }
+
+    class CellType {
+        <<enumeration>>
+        Empty
+        Player
+        Enemy
+    }
+
+    class JobConfig {
+        +string Name
+        +IMovementBehavior Movement
+        +IAttackBehavior Attack
+    }
+
+    class IMovementBehavior {
+        <<interface>>
+        +GetValidMoves(x, y, map) List
+    }
+
+    class IAttackBehavior {
+        <<interface>>
+        +GetTargets(x, y, map, enemies) List
+    }
+
+    class EnemyTemplate {
+        +string Name
+        +int Count
+        +int DropGold
+        +int DropExp
+        +UnitStats Stats
+    }
+
+    class EnemyAI {
+        <<domain service>>
+        +ExecuteTurn(enemy, player, map, job) void
+    }
+
+    class GridMath {
+        <<static>>
+        +Manhattan(x1, y1, x2, y2) int
+        +InBounds(x, y, w, h) bool
+    }
+
+    AggregateRoot <|-- Player
+    AggregateRoot <|-- Item
+    AggregateRoot <|-- Battle
+    Entity <|-- InventorySlot
+    Entity <|-- Combatant
+
+    Player "1" *-- "0..*" InventorySlot : owns
+    Player *-- UnitStats : has
+    Item --> ItemType : type
+    Battle "1" *-- "1" Combatant : player
+    Battle "1" *-- "0..*" Combatant : enemies
+    Battle *-- BattleMap
+    Combatant *-- UnitStats : stats copy
+    BattleMap --> CellType
+    JobConfig --> IMovementBehavior
+    JobConfig --> IAttackBehavior

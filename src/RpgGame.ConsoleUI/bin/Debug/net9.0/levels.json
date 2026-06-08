@@ -1,0 +1,36 @@
+[
+  {
+    "LevelNumber": 1,
+    "Enemies": [
+      { "EnemyName": "小史萊姆", "Type": "Normal", "Count": 2, "Exp": 50, "Gold": 20, "Hp": 20, "Atk": 8, "Def": 2, "Range": 1 }
+    ]
+  },
+  {
+    "LevelNumber": 2,
+    "Enemies": [
+      { "EnemyName": "史萊姆",   "Type": "Normal", "Count": 2, "Exp": 60, "Gold": 25, "Hp": 35, "Atk": 12, "Def": 3, "Range": 1 },
+      { "EnemyName": "哥布林",   "Type": "Normal", "Count": 1, "Exp": 70, "Gold": 30, "Hp": 30, "Atk": 14, "Def": 2, "Range": 1 }
+    ]
+  },
+  {
+    "LevelNumber": 3,
+    "Enemies": [
+      { "EnemyName": "哥布林",     "Type": "Normal", "Count": 2, "Exp": 80, "Gold": 40, "Hp": 40, "Atk": 15, "Def": 3, "Range": 1 },
+      { "EnemyName": "哥布林弓手", "Type": "Normal", "Count": 2, "Exp": 90, "Gold": 50, "Hp": 30, "Atk": 18, "Def": 2, "Range": 2 }
+    ]
+  },
+  {
+    "LevelNumber": 4,
+    "Enemies": [
+      { "EnemyName": "森林守衛", "Type": "Elite",  "Count": 2, "Exp": 300, "Gold": 120, "Hp": 120, "Atk": 22, "Def": 8,  "Range": 1 },
+      { "EnemyName": "哥布林",   "Type": "Normal", "Count": 2, "Exp":  80, "Gold":  40, "Hp":  40, "Atk": 15, "Def": 3,  "Range": 1 }
+    ]
+  },
+  {
+    "LevelNumber": 5,
+    "Enemies": [
+      { "EnemyName": "魔王守衛", "Type": "Elite", "Count": 2, "Exp": 500,  "Gold": 200,  "Hp": 150, "Atk": 35, "Def": 12, "Range": 1 },
+      { "EnemyName": "魔王",     "Type": "Boss",  "Count": 1, "Exp": 2000, "Gold": 1000, "Hp": 500, "Atk": 50, "Def": 20, "Range": 2 }
+    ]
+  }
+]
